@@ -1,0 +1,653 @@
+Here is a complete, single-file solution containing HTML, CSS, and JavaScript. I have designed this with a **"Luxury Dark Mode"** aesthetic, utilizing **Glassmorphism**, **Parallax Scrolling**, **3D Card Transforms**, and **Scroll-Triggered Animations** to meet your request for a complex UI.
+
+You can save this code as an `.html` file (e.g., `leos_salon.html`) and open it in any modern browser.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leo's Beauty Salon, Spa & Barber | Westlands</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- VARIABLES & RESET --- */
+        :root {
+            --primary-gold: #D4AF37;
+            --secondary-gold: #AA8C2C;
+            --dark-bg: #0f0f0f;
+            --card-bg: #1a1a1a;
+            --text-light: #f4f4f4;
+            --text-dim: #a0a0a0;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Cinzel', serif;
+            letter-spacing: 1px;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* --- UTILITIES --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .gold-text { color: var(--primary-gold); }
+        
+        .btn {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            border: 1px solid var(--primary-gold);
+            color: var(--primary-gold);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.8rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            cursor: pointer;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 0%; height: 100%;
+            background: var(--primary-gold);
+            z-index: -1;
+            transition: var(--transition);
+        }
+
+        .btn:hover::before { width: 100%; }
+        .btn:hover { color: var(--dark-bg); }
+
+        /* --- NAVIGATION (GLASSMORPHISM) --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 0;
+            z-index: 1000;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+            background: rgba(15, 15, 15, 0.7);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px; left: 0;
+            width: 0; height: 1px;
+            background: var(--primary-gold);
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover::after { width: 100%; }
+
+        /* --- HERO SECTION (PARALLAX) --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1560066984-138dadb4c035?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+            text-align: center;
+        }
+
+        .hero-content {
+            z-index: 2;
+            transform: translateY(30px);
+            opacity: 0;
+            animation: fadeUp 1s forwards 0.5s;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #fff, #999);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* --- STATS STRIP --- */
+        .stats-strip {
+            background: var(--primary-gold);
+            color: var(--dark-bg);
+            padding: 2rem 0;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            margin: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'Cinzel', serif;
+        }
+
+        /* --- ABOUT (ASYMMETRIC GRID) --- */
+        .about {
+            padding: 8rem 0;
+            position: relative;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .about-img-wrapper {
+            position: relative;
+        }
+
+        .about-img {
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+            filter: grayscale(100%);
+            transition: var(--transition);
+        }
+
+        .about-img:hover { filter: grayscale(0%); }
+
+        .about-text {
+            border-left: 2px solid var(--primary-gold);
+            padding-left: 2rem;
+        }
+
+        /* --- SERVICES (3D CARDS) --- */
+        .services {
+            padding: 6rem 0;
+            background: #141414;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            perspective: 1000px;
+        }
+
+        .service-card {
+            background: var(--card-bg);
+            padding: 3rem 2rem;
+            border: 1px solid var(--glass-border);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            border-color: var(--primary-gold);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .service-icon {
+            font-size: 2rem;
+            color: var(--primary-gold);
+            margin-bottom: 1.5rem;
+        }
+
+        .service-list {
+            margin-top: 1.5rem;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 1.5rem;
+        }
+
+        .service-list li {
+            color: var(--text-dim);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .service-list li::before {
+            content: '•';
+            color: var(--primary-gold);
+            margin-right: 10px;
+        }
+
+        /* --- REVIEWS (HORIZONTAL SCROLL) --- */
+        .reviews {
+            padding: 6rem 0;
+            overflow: hidden;
+        }
+
+        .review-track {
+            display: flex;
+            gap: 2rem;
+            animation: scroll 30s linear infinite;
+            width: max-content;
+        }
+
+        .review-card {
+            background: var(--glass);
+            backdrop-filter: blur(5px);
+            padding: 2rem;
+            width: 350px;
+            border: 1px solid var(--glass-border);
+            border-radius: 4px;
+        }
+
+        .stars { color: var(--primary-gold); margin-bottom: 1rem; }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* --- LOCATION (MAP & INFO) --- */
+        .location {
+            padding: 6rem 0;
+            background: #0a0a0a;
+        }
+
+        .location-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            height: 500px;
+        }
+
+        .map-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            filter: grayscale(100%) invert(90%);
+        }
+
+        .location-info {
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: var(--card-bg);
+        }
+
+        .info-item {
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: #000;
+            padding: 4rem 0 2rem;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 4rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #222;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .about-grid, .location-container, .footer-grid { grid-template-columns: 1fr; }
+            .nav-links { display: none; } /* Simplified for demo */
+            .about-img { height: 300px; }
+            .location-info { padding: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav>
+        <div class="container nav-content">
+            <div class="logo">LEO'S <span class="gold-text">BEAUTY</span></div>
+            <ul class="nav-links">
+                <li><a href="#about">About</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#reviews">Reviews</a></li>
+                <li><a href="#contact">Location</a></li>
+                <li><a href="tel:0746803256" class="gold-text">Book Now</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Westlands' Premier<br>Grooming Destination</h1>
+            <p>Experience the perfect blend of comfort, style, and professionalism at Victoria Plaza.</p>
+            <a href="#contact" class="btn">Book Appointment</a>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <div class="stats-strip">
+        <div class="stat-item">
+            <div class="stat-number">4.7</div>
+            <div>Star Rating</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">300+</div>
+            <div>Verified Reviews</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">2014</div>
+            <div>Established</div>
+        </div>
+    </div>
+
+    <!-- ABOUT -->
+    <section id="about" class="about">
+        <div class="container about-grid">
+            <div class="about-img-wrapper reveal">
+                <img src="images/Leo interior.avif" alt="Salon Interior" class="about-img">
+            </div>
+            <div class="about-text reveal">
+                <h4 class="gold-text">Our Legacy</h4>
+                <h2>More Than Just A Salon</h2>
+                <p style="margin-bottom: 1.5rem; color: var(--text-dim);">
+                    Since 2014, Leo's has been a staple of Nairobi's grooming culture. Located in the heart of Westlands, we are an upscale destination that combines a salon, barber, and spa experience in one modern setting.
+                </p>
+                <p style="margin-bottom: 2rem; color: var(--text-dim);">
+                    We blend contemporary trends with personalized service, ensuring every client leaves feeling rejuvenated and stylish.
+                </p>
+                <a href="#services" class="btn">Explore Services</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services" class="services">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Curated <span class="gold-text">Services</span></h2>
+                <p>Comprehensive treatments for men and women</p>
+            </div>
+            
+            <div class="services-grid">
+                <!-- Card 1 -->
+                <div class="service-card reveal">
+                    <div class="service-icon">✂</div>
+                    <h3>Barber & Hair</h3>
+                    <div class="service-list">
+                        <li>Precision Haircuts</li>
+                        <li>Beard Styling & Trimming</li>
+                        <li>Vibrant Coloring</li>
+                        <li>Hot Towel Shaves</li>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="service-card reveal" style="transition-delay: 0.1s;">
+                    <div class="service-icon">✨</div>
+                    <h3>Spa & Wellness</h3>
+                    <div class="service-list">
+                        <li>Full Body Massages</li>
+                        <li>Skin Rejuvenation</li>
+                        <li>Deep Tissue Therapy</li>
+                        <li>Relaxation Therapies</li>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="service-card reveal" style="transition-delay: 0.2s;">
+                    <div class="service-icon">💅</div>
+                    <h3>Beauty & Nails</h3>
+                    <div class="service-list">
+                        <li>Manicure & Pedicure</li>
+                        <li>Facials</li>
+                        <li>Makeup Artistry</li>
+                        <li>Bridal Packages</li>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- REVIEWS -->
+    <section id="reviews" class="reviews">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Client <span class="gold-text">Stories</span></h2>
+            </div>
+        </div>
+        <div class="review-track">
+            <!-- Duplicated content for infinite scroll effect -->
+            <div class="review-card">
+                <div class="stars">★★★★★</div>
+                <p>"The professionalism of the stylists is unmatched. The atmosphere is so relaxing."</p>
+                <br><small>- Sarah K.</small>
+            </div>
+            <div class="review-card">
+                <div class="stars">★★★★★</div>
+                <p>"Best barber in Westlands hands down. Great beard trim and hot towel service."</p>
+                <br><small>- John D.</small>
+            </div>
+            <div class="review-card">
+                <div class="stars">★★★★★</div>
+                <p>"I had my bridal makeup done here and it was flawless. Highly recommended!"</p>
+                <br><small>- Michelle W.</small>
+            </div>
+            <div class="review-card">
+                <div class="stars">★★★★★</div>
+                <p>"A true oasis in the city. The spa treatments are worth every shilling."</p>
+                <br><small>- David O.</small>
+            </div>
+            <!-- Duplicate for loop -->
+            <div class="review-card">
+                <div class="stars">★★★★★</div>
+                <p>"The professionalism of the stylists is unmatched. The atmosphere is so relaxing."</p>
+                <br><small>- Sarah K.</small>
+            </div>
+            <div class="review-card">
+                <div class="stars">★★★★★</div>
+                <p>"Best barber in Westlands hands down. Great beard trim and hot towel service."</p>
+                <br><small>- John D.</small>
+            </div>
+        </div>
+    </section>
+
+    <!-- LOCATION -->
+    <section id="contact" class="location">
+        <div class="location-container">
+            <iframe class="map-frame" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3988.814679449298!2d36.80856631475416!3d-1.265564999062824!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182f172603305933%3A0x6b6749219789663!2sVictoria%20Plaza%2C%20Nairobi!5e0!3m2!1sen!2ske!4v1625581234567!5m2!1sen!2ske" allowfullscreen="" loading="lazy"></iframe>
+            
+            <div class="location-info">
+                <h2 style="margin-bottom: 2rem;">Visit <span class="gold-text">Us</span></h2>
+                
+                <div class="info-item">
+                    <span style="color:var(--primary-gold)">📍</span>
+                    <div>
+                        <strong>Address</strong><br>
+                        11 Parklands Rd, Victoria Plaza<br>Westlands, Nairobi, Kenya
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <span style="color:var(--primary-gold)">📞</span>
+                    <div>
+                        <strong>Contact</strong><br>
+                        <a href="tel:0746803256">0746 803256</a>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <span style="color:var(--primary-gold)">🚗</span>
+                    <div>
+                        <strong>Accessibility</strong><br>
+                        Near Sarit Center & Westlands Terminal<br>Ample Parking Available
+                    </div>
+                </div>
+
+                <a href="tel:0746803256" class="btn" style="margin-top: 2rem; text-align: center;">Call to Book</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h3 class="logo" style="margin-bottom: 1rem;">LEO'S <span class="gold-text">BEAUTY</span></h3>
+                    <p style="color: var(--text-dim); max-width: 300px;">
+                        Nairobi's most trusted beauty hub. Combining style, comfort, and professionalism since 2014.
+                    </p>
+                </div>
+                <div>
+                    <h4 style="margin-bottom: 1rem;">Quick Links</h4>
+                    <ul style="color: var(--text-dim); line-height: 2;">
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#services">Services</a></li>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="margin-bottom: 1rem;">Other Locations</h4>
+                    <ul style="color: var(--text-dim); line-height: 2;">
+                        <li>Two Rivers Mall</li>
+                        <li>Garden City</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2023 Leo's Beauty Salon, Spa and Barber. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll Reveal Animation
+        window.addEventListener('scroll', reveal);
+
+        function reveal(){
+            var reveals = document.querySelectorAll('.reveal');
+
+            for(var i = 0; i < reveals.length; i++){
+                var windowheight = window.innerHeight;
+                var revealtop = reveals[i].getBoundingClientRect().top;
+                var revealpoint = 150;
+
+                if(revealtop < windowheight - revealpoint){
+                    reveals[i].classList.add('active');
+                }
+                else{
+                    reveals[i].classList.remove('active');
+                }
+            }
+        }
+        
+        // Trigger once on load
+        reveal();
+    </script>
+</body>
+</html>
